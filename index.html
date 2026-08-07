@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2級漢字トレーニング 読み書き統合版</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#f4f6f8;font-family:"Yu Gothic","Meiryo",sans-serif;color:#222}
+.container{max-width:980px;min-height:calc(100vh - 24px);margin:auto;padding:18px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+h1{text-align:center;font-size:24px;line-height:1.4;margin:8px 0 6px}
+.subtitle{text-align:center;color:#555;line-height:1.6;font-size:15px}
+label{display:block;margin-top:14px;font-weight:bold;font-size:16px}
+select{width:100%;margin-top:6px;padding:14px;font-size:17px;border:1px solid #bbb;border-radius:10px;background:#fff}
+button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+.secondary{background:#555}
+.light{background:#e5e7eb;color:#222}
+.danger{background:#dc2626}
+.green{background:#047857}
+.note{margin-top:18px;padding:12px;border-left:6px solid #f97316;border-radius:8px;background:#fff7ed;color:#444;font-size:14px;line-height:1.7}
+.memory{margin-top:12px;padding:12px;border-left:6px solid #2563eb;border-radius:8px;background:#eff6ff;color:#333;font-size:14px;line-height:1.7}
+.hidden{display:none}
+.header{margin-top:12px;padding:14px;border:2px solid #222;border-radius:10px;background:#fafafa;line-height:1.8}
+.badge{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:14px;font-weight:bold}
+.retest-badge{background:#fee2e2;color:#b91c1c}
+.progress{margin-top:14px;text-align:center;font-weight:bold}
+.card{margin-top:14px;padding:22px 16px;min-height:320px;border:2px solid #2563eb;border-radius:18px;background:#eef4ff;display:flex;flex-direction:column;justify-content:center}
+.num{text-align:center;font-size:20px;font-weight:bold;margin-bottom:12px}
+.label2{text-align:center;margin-bottom:10px;color:#1d4ed8;font-weight:bold}
+.question{font-size:clamp(24px,6.2vw,40px);font-weight:bold;line-height:1.7;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.target{color:#dc2626;text-decoration:underline;text-underline-offset:6px}
+.line{width:86%;height:44px;margin:24px auto 0;border-bottom:3px solid #333}
+.answer{margin-top:16px;padding:16px;border:2px solid #047857;border-radius:14px;background:#ecfdf5;text-align:center}
+.answer-main{font-size:clamp(32px,10vw,64px);font-weight:bold;line-height:1.4;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+.answer-sub{margin-top:8px;font-size:18px;line-height:1.7;text-align:left}
+.answer-sub strong{color:#111}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.row button{margin-top:0}
+.box{margin-top:16px;padding:14px;border:2px solid #2563eb;border-radius:12px;background:#eef4ff}
+.missbox{border-color:#dc2626;background:#fff1f2}
+.list{display:grid;grid-template-columns:1fr;gap:10px;font-size:16px;line-height:1.6}
+.item{padding:10px;background:white;border:1px solid #cbd5e1;border-radius:8px}
+.item-kanji{font-size:28px;font-weight:bold;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+.small{font-size:14px;color:#555}
+@media(min-width:720px){
+.container{padding:28px}
+button{width:auto;min-width:160px;margin-right:8px}
+.start{width:100%}
+.row button{width:100%}
+.list{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>2級 漢字トレーニング<br>読み・書き統合版</h1>
+<p class="subtitle">出題モードを「読み」「書き」だけにし、基本練習・実戦練習は分けずにまとめて出題します。</p>
+
+<div id="settingBox">
+<label>出題範囲</label>
+<select id="rangeSelect">
+  <option value="all" selected>4ページすべて</option>
+  <option value="146">146ページ（第5回 前半）</option>
+  <option value="147">147ページ（第5回 後半）</option>
+  <option value="148">148ページ（第6回 前半）</option>
+  <option value="149">149ページ（第6回 後半）</option>
+  <option value="第5回">第5回 全体</option>
+  <option value="第6回">第6回 全体</option>
+</select>
+
+<label>出題モード</label>
+<select id="modeSelect">
+  <option value="read" selected>読み</option>
+  <option value="write">書き</option>
+</select>
+
+<label>問題数</label>
+<select id="countSelect">
+  <option value="5">5問</option>
+  <option value="10" selected>10問</option>
+  <option value="20">20問</option>
+  <option value="30">30問</option>
+  <option value="50">50問</option>
+  <option value="all">全問</option>
+</select>
+
+<label>出題順</label>
+<select id="orderSelect">
+  <option value="random" selected>ランダム</option>
+  <option value="normal">表の順番</option>
+</select>
+
+<div id="memoryInfo" class="memory"></div>
+
+<button class="start" onclick="makeTest(false)">通常テストを作る</button>
+<button class="danger start" onclick="makeTest(true)">間違えたものだけ再テスト</button>
+<button class="light start" onclick="clearStoredMisses()">間違えた記録をリセット</button>
+
+<div class="note">
+「読み」では、基本練習・実戦練習の文章からランダムに出題されます。文章中の【漢字・語句】の読みを書きます。<br>
+「書き」では、基本練習・実戦練習の文章からランダムに出題されます。文章中の【カタカナ・ひらがな】を漢字に直します。<br>
+答えを確認して間違っていたら「間違えたものに追加」を押してください。
+</div>
+</div>
+
+<div id="testArea" class="hidden">
+  <div class="header">
+    <strong>2級 漢字トレーニング</strong>
+    <span id="modeBadge" class="badge"></span>
+    <span id="rangeBadge" class="badge"></span>
+    <span id="retestBadge" class="badge retest-badge hidden">再テスト</span>
+    <div id="instruction"></div>
+  </div>
+
+  <div id="progress" class="progress"></div>
+
+  <div class="card">
+    <div id="num" class="num"></div>
+    <div id="label2" class="label2"></div>
+    <div id="question" class="question"></div>
+    <div class="line"></div>
+  </div>
+
+  <div id="answerBox" class="answer hidden">
+    <div>答え</div>
+    <div id="answerMain" class="answer-main"></div>
+    <div id="answerSub" class="answer-sub"></div>
+  </div>
+
+  <button onclick="toggleAnswer()">この問題の答えを表示／非表示</button>
+
+  <div class="row">
+    <button class="danger" onclick="markCurrentMiss()">間違えたものに追加</button>
+    <button class="green" onclick="removeCurrentMiss()">覚えたので削除</button>
+  </div>
+
+  <div class="row">
+    <button class="light" onclick="prevQuestion()">前の問題</button>
+    <button onclick="nextQuestion()">次の問題</button>
+  </div>
+
+  <div>
+    <button class="secondary" onclick="makeTest(false)">通常テストを作る</button>
+    <button class="danger" onclick="makeTest(true)">間違えたものだけ再テスト</button>
+    <button class="secondary" onclick="toggleAllList()">全データを表示／非表示</button>
+    <button class="secondary" onclick="toggleMisses()">保存中の間違いを表示／非表示</button>
+    <button class="light" onclick="backToSetting()">設定に戻る</button>
+  </div>
+
+  <div id="allBox" class="box hidden">
+    <h2>全データ</h2>
+    <div id="allList" class="list"></div>
+  </div>
+
+  <div id="missBox" class="box missbox hidden">
+    <h2>保存中の間違い</h2>
+    <div id="missList" class="list"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const questions = [{"id": 1, "sourceId": 1, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "摯", "readings": "シ", "word": "真摯", "reading": "しんし", "sentence": "【真摯】な姿勢で接する。", "answer": "しんし"}, {"id": 2, "sourceId": 1, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "摯", "readings": "シ", "word": "真摯", "reading": "しんし", "sentence": "【真摯】に話を受け止める。", "answer": "しんし"}, {"id": 3, "sourceId": 1, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "摯", "readings": "シ", "word": "真摯", "reading": "しんし", "sentence": "シンシな姿勢で接する。", "answer": "真摯"}, {"id": 4, "sourceId": 1, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "摯", "readings": "シ", "word": "真摯", "reading": "しんし", "sentence": "シンシに話を受け止める。", "answer": "真摯"}, {"id": 5, "sourceId": 2, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "餌", "readings": "ジ・えさ", "word": "好餌", "reading": "こうじ", "sentence": "【好餌】をもって人を誘う。", "answer": "こうじ"}, {"id": 6, "sourceId": 2, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "餌", "readings": "ジ・えさ", "word": "餌", "reading": "えさ", "sentence": "ペットに【餌】を与える。", "answer": "えさ"}, {"id": 7, "sourceId": 2, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "餌", "readings": "ジ・えさ", "word": "好餌", "reading": "こうじ", "sentence": "コウジをもって人を誘う。", "answer": "好餌"}, {"id": 8, "sourceId": 2, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "餌", "readings": "ジ・えさ", "word": "餌", "reading": "えさ", "sentence": "ペットにエサを与える。", "answer": "餌"}, {"id": 9, "sourceId": 3, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "叱", "readings": "シツ・しかる", "word": "叱責", "reading": "しっせき", "sentence": "門限に遅れて父に【叱責】された。", "answer": "しっせき"}, {"id": 10, "sourceId": 3, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "叱", "readings": "シツ・しかる", "word": "叱る", "reading": "しかる", "sentence": "いたずらをして【叱られる】。", "answer": "しかる"}, {"id": 11, "sourceId": 3, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "叱", "readings": "シツ・しかる", "word": "叱責", "reading": "しっせき", "sentence": "門限に遅れて父にシッセキされた。", "answer": "叱責"}, {"id": 12, "sourceId": 3, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "叱", "readings": "シツ・しかる", "word": "叱る", "reading": "しかる", "sentence": "いたずらをしてシカられる。", "answer": "叱る"}, {"id": 13, "sourceId": 4, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "妬", "readings": "ト・ねたむ", "word": "嫉妬", "reading": "しっと", "sentence": "二人の仲を【嫉妬】する。", "answer": "しっと"}, {"id": 14, "sourceId": 4, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "妬", "readings": "ト・ねたむ", "word": "嫉視", "reading": "しっし", "sentence": "突然の昇格に【嫉視】を覚える。", "answer": "しっし"}, {"id": 15, "sourceId": 4, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "妬", "readings": "ト・ねたむ", "word": "嫉妬", "reading": "しっと", "sentence": "二人の仲をシットする。", "answer": "嫉妬"}, {"id": 16, "sourceId": 4, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "妬", "readings": "ト・ねたむ", "word": "嫉視", "reading": "しっし", "sentence": "突然の昇格にシッシを覚える。", "answer": "嫉視"}, {"id": 17, "sourceId": 5, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "腫", "readings": "シュ・はれる", "word": "腫瘍", "reading": "しゅよう", "sentence": "足にできた【腫瘍】を手術した。", "answer": "しゅよう"}, {"id": 18, "sourceId": 5, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "腫", "readings": "シュ・はれる", "word": "腫れ物", "reading": "はれもの", "sentence": "【腫れ物】に触るように扱う。", "answer": "はれもの"}, {"id": 19, "sourceId": 5, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "腫", "readings": "シュ・はれる", "word": "腫瘍", "reading": "しゅよう", "sentence": "足にできたシュヨウを手術した。", "answer": "腫瘍"}, {"id": 20, "sourceId": 5, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "腫", "readings": "シュ・はれる", "word": "腫れ物", "reading": "はれもの", "sentence": "ハレモノに触るように扱う。", "answer": "腫れ物"}, {"id": 21, "sourceId": 6, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "呪", "readings": "ジュ・のろう", "word": "呪文", "reading": "じゅもん", "sentence": "秘密の【呪文】を唱える。", "answer": "じゅもん"}, {"id": 22, "sourceId": 6, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "呪", "readings": "ジュ・のろう", "word": "呪い", "reading": "のろい", "sentence": "この地には【呪い】の信仰が伝わる。", "answer": "のろい"}, {"id": 23, "sourceId": 6, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "呪", "readings": "ジュ・のろう", "word": "呪文", "reading": "じゅもん", "sentence": "秘密のジュモンを唱える。", "answer": "呪文"}, {"id": 24, "sourceId": 6, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "呪", "readings": "ジュ・のろう", "word": "呪い", "reading": "のろい", "sentence": "この地にはノロいの信仰が伝わる。", "answer": "呪い"}, {"id": 25, "sourceId": 7, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "袖", "readings": "シュウ・そで", "word": "領袖", "reading": "りょうしゅう", "sentence": "派閥の【領袖】となる。", "answer": "りょうしゅう"}, {"id": 26, "sourceId": 7, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "袖", "readings": "シュウ・そで", "word": "袖", "reading": "そで", "sentence": "新調したスーツに【袖】を通す。", "answer": "そで"}, {"id": 27, "sourceId": 7, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "袖", "readings": "シュウ・そで", "word": "領袖", "reading": "りょうしゅう", "sentence": "派閥のリョウシュウとなる。", "answer": "領袖"}, {"id": 28, "sourceId": 7, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "袖", "readings": "シュウ・そで", "word": "袖", "reading": "そで", "sentence": "新調したスーツにソデを通す。", "answer": "袖"}, {"id": 29, "sourceId": 8, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "羞", "readings": "シュウ", "word": "羞恥心", "reading": "しゅうちしん", "sentence": "【羞恥心】のかけらもない。", "answer": "しゅうちしん"}, {"id": 30, "sourceId": 8, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "羞", "readings": "シュウ", "word": "羞悪", "reading": "しゅうお", "sentence": "【羞悪】の心無きは人にあらず。", "answer": "しゅうお"}, {"id": 31, "sourceId": 8, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "羞", "readings": "シュウ", "word": "羞恥心", "reading": "しゅうちしん", "sentence": "シュウチシンのかけらもない。", "answer": "羞恥心"}, {"id": 32, "sourceId": 8, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "羞", "readings": "シュウ", "word": "羞悪", "reading": "しゅうお", "sentence": "シュウオの心無きは人にあらず。", "answer": "羞悪"}, {"id": 33, "sourceId": 9, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "蹴", "readings": "シュウ・ける", "word": "一蹴", "reading": "いっしゅう", "sentence": "ただのうわさ話だと【一蹴】する。", "answer": "いっしゅう"}, {"id": 34, "sourceId": 9, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "蹴", "readings": "シュウ・ける", "word": "蹴る", "reading": "ける", "sentence": "ボールを【蹴って】遊ぶ。", "answer": "ける"}, {"id": 35, "sourceId": 9, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "蹴", "readings": "シュウ・ける", "word": "一蹴", "reading": "いっしゅう", "sentence": "ただのうわさ話だとイッシュウする。", "answer": "一蹴"}, {"id": 36, "sourceId": 9, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "蹴", "readings": "シュウ・ける", "word": "蹴る", "reading": "ける", "sentence": "ボールをケって遊ぶ。", "answer": "蹴る"}, {"id": 37, "sourceId": 10, "page": "146", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "憧", "readings": "ショウ・あこがれる", "word": "憧憬", "reading": "しょうけい", "sentence": "都会の暮らしを【憧憬】する。", "answer": "しょうけい"}, {"id": 38, "sourceId": 10, "page": "146", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "憧", "readings": "ショウ・あこがれる", "word": "憧れ", "reading": "あこがれ", "sentence": "海外留学に【憧れ】を抱く。", "answer": "あこがれ"}, {"id": 39, "sourceId": 10, "page": "146", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "憧", "readings": "ショウ・あこがれる", "word": "憧憬", "reading": "しょうけい", "sentence": "都会の暮らしをショウケイする。", "answer": "憧憬"}, {"id": 40, "sourceId": 10, "page": "146", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "憧", "readings": "ショウ・あこがれる", "word": "憧れ", "reading": "あこがれ", "sentence": "海外留学にアコガれを抱く。", "answer": "憧れ"}, {"id": 41, "sourceId": 11, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "拭", "readings": "ショク・ぬぐう", "word": "払拭", "reading": "ふっしょく", "sentence": "悪いイメージを【払拭】する。", "answer": "ふっしょく"}, {"id": 42, "sourceId": 11, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "拭", "readings": "ショク・ぬぐう", "word": "拭く", "reading": "ふく", "sentence": "入念に【拭き】掃除をする。", "answer": "ふく"}, {"id": 43, "sourceId": 11, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "拭", "readings": "ショク・ぬぐう", "word": "払拭", "reading": "ふっしょく", "sentence": "悪いイメージをフッショクする。", "answer": "払拭"}, {"id": 44, "sourceId": 11, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "拭", "readings": "ショク・ぬぐう", "word": "拭く", "reading": "ふく", "sentence": "入念にフキ掃除をする。", "answer": "拭く"}, {"id": 45, "sourceId": 12, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "尻", "readings": "コウ・しり", "word": "目尻", "reading": "めじり", "sentence": "かわいらしい孫の姿に【目尻】を下げる。", "answer": "めじり"}, {"id": 46, "sourceId": 12, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "尻", "readings": "コウ・しり", "word": "尻尾", "reading": "しっぽ", "sentence": "子犬が【尻尾】を振って喜ぶ。", "answer": "しっぽ"}, {"id": 47, "sourceId": 12, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "尻", "readings": "コウ・しり", "word": "目尻", "reading": "めじり", "sentence": "かわいらしい孫の姿にメジリを下げる。", "answer": "目尻"}, {"id": 48, "sourceId": 12, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "尻", "readings": "コウ・しり", "word": "尻尾", "reading": "しっぽ", "sentence": "子犬がシッポを振って喜ぶ。", "answer": "尻尾"}, {"id": 49, "sourceId": 13, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "芯", "readings": "シン", "word": "芯", "reading": "しん", "sentence": "りんごの【芯】を取ってジュースを作る。", "answer": "しん"}, {"id": 50, "sourceId": 13, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "芯", "readings": "シン", "word": "芯", "reading": "しん", "sentence": "寒くて体の【芯】まで冷えた。", "answer": "しん"}, {"id": 51, "sourceId": 13, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "芯", "readings": "シン", "word": "芯", "reading": "しん", "sentence": "りんごのシンを取ってジュースを作る。", "answer": "芯"}, {"id": 52, "sourceId": 13, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "芯", "readings": "シン", "word": "芯", "reading": "しん", "sentence": "寒くて体のシンまで冷えた。", "answer": "芯"}, {"id": 53, "sourceId": 14, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "腎", "readings": "ジン", "word": "腎臓", "reading": "じんぞう", "sentence": "【腎臓】の働きを調べる。", "answer": "じんぞう"}, {"id": 54, "sourceId": 14, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "腎", "readings": "ジン", "word": "肝腎", "reading": "かんじん", "sentence": "物事は初めが【肝腎】だ。", "answer": "かんじん"}, {"id": 55, "sourceId": 14, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "腎", "readings": "ジン", "word": "腎臓", "reading": "じんぞう", "sentence": "ジンゾウの働きを調べる。", "answer": "腎臓"}, {"id": 56, "sourceId": 14, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "腎", "readings": "ジン", "word": "肝腎", "reading": "かんじん", "sentence": "物事は初めがカンジンだ。", "answer": "肝腎"}, {"id": 57, "sourceId": 15, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "須", "readings": "ス", "word": "必須", "reading": "ひっす", "sentence": "登山には飲料水の携帯が【必須】だ。", "answer": "ひっす"}, {"id": 58, "sourceId": 15, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "須", "readings": "ス", "word": "急須", "reading": "きゅうす", "sentence": "【急須】でお茶をつぐ。", "answer": "きゅうす"}, {"id": 59, "sourceId": 15, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "須", "readings": "ス", "word": "必須", "reading": "ひっす", "sentence": "登山には飲料水の携帯がヒッスだ。", "answer": "必須"}, {"id": 60, "sourceId": 15, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "須", "readings": "ス", "word": "急須", "reading": "きゅうす", "sentence": "キュウスでお茶をつぐ。", "answer": "急須"}, {"id": 61, "sourceId": 16, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "裾", "readings": "キョ・すそ", "word": "裾", "reading": "すそ", "sentence": "ぬかるみで着物の【裾】が汚れた。", "answer": "すそ"}, {"id": 62, "sourceId": 16, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "裾", "readings": "キョ・すそ", "word": "裾野", "reading": "すその", "sentence": "富士の【裾野】を電車が走る。", "answer": "すその"}, {"id": 63, "sourceId": 16, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "裾", "readings": "キョ・すそ", "word": "裾", "reading": "すそ", "sentence": "ぬかるみで着物のスソが汚れた。", "answer": "裾"}, {"id": 64, "sourceId": 16, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "裾", "readings": "キョ・すそ", "word": "裾野", "reading": "すその", "sentence": "富士のスソノを電車が走る。", "answer": "裾野"}, {"id": 65, "sourceId": 17, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "凄", "readings": "セイ・すごい", "word": "凄惨", "reading": "せいさん", "sentence": "【凄惨】な光景を目にした。", "answer": "せいさん"}, {"id": 66, "sourceId": 17, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "凄", "readings": "セイ・すごい", "word": "凄絶", "reading": "せいぜつ", "sentence": "戦争での【凄絶】な体験談を聞く。", "answer": "せいぜつ"}, {"id": 67, "sourceId": 17, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "凄", "readings": "セイ・すごい", "word": "凄惨", "reading": "せいさん", "sentence": "セイサンな光景を目にした。", "answer": "凄惨"}, {"id": 68, "sourceId": 17, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "凄", "readings": "セイ・すごい", "word": "凄絶", "reading": "せいぜつ", "sentence": "戦争でのセイゼツな体験談を聞く。", "answer": "凄絶"}, {"id": 69, "sourceId": 18, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "醒", "readings": "セイ・さめる", "word": "覚醒", "reading": "かくせい", "sentence": "深い眠りから【覚醒】した。", "answer": "かくせい"}, {"id": 70, "sourceId": 18, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "醒", "readings": "セイ・さめる", "word": "覚醒", "reading": "かくせい", "sentence": "深い眠りから【覚醒】した。", "answer": "かくせい"}, {"id": 71, "sourceId": 18, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "醒", "readings": "セイ・さめる", "word": "覚醒", "reading": "かくせい", "sentence": "深い眠りからカクセイした。", "answer": "覚醒"}, {"id": 72, "sourceId": 18, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "醒", "readings": "セイ・さめる", "word": "覚醒", "reading": "かくせい", "sentence": "深い眠りからカクセイした。", "answer": "覚醒"}, {"id": 73, "sourceId": 19, "page": "147", "lesson": "第5回", "mode": "read", "kind": "基本", "kanji": "脊", "readings": "セキ", "word": "脊髄", "reading": "せきずい", "sentence": "【脊髄】は体の重要な器官である。", "answer": "せきずい"}, {"id": 74, "sourceId": 19, "page": "147", "lesson": "第5回", "mode": "read", "kind": "実戦", "kanji": "脊", "readings": "セキ", "word": "脊椎", "reading": "せきつい", "sentence": "魚類も【脊椎】をもつ。", "answer": "せきつい"}, {"id": 75, "sourceId": 19, "page": "147", "lesson": "第5回", "mode": "write", "kind": "基本", "kanji": "脊", "readings": "セキ", "word": "脊髄", "reading": "せきずい", "sentence": "セキズイは体の重要な器官である。", "answer": "脊髄"}, {"id": 76, "sourceId": 19, "page": "147", "lesson": "第5回", "mode": "write", "kind": "実戦", "kanji": "脊", "readings": "セキ", "word": "脊椎", "reading": "せきつい", "sentence": "魚類もセキツイをもつ。", "answer": "脊椎"}, {"id": 77, "sourceId": 20, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "戚", "readings": "セキ", "word": "親戚", "reading": "しんせき", "sentence": "結婚式で【親戚】が集まった。", "answer": "しんせき"}, {"id": 78, "sourceId": 20, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "戚", "readings": "セキ", "word": "外戚", "reading": "がいせき", "sentence": "藤原氏は【外戚】政治を行った。", "answer": "がいせき"}, {"id": 79, "sourceId": 20, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "戚", "readings": "セキ", "word": "親戚", "reading": "しんせき", "sentence": "結婚式でシンセキが集まった。", "answer": "親戚"}, {"id": 80, "sourceId": 20, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "戚", "readings": "セキ", "word": "外戚", "reading": "がいせき", "sentence": "藤原氏はガイセキ政治を行った。", "answer": "外戚"}, {"id": 81, "sourceId": 21, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "煎", "readings": "セン・いる", "word": "煎茶", "reading": "せんちゃ", "sentence": "【煎茶】の入れ方にこだわる。", "answer": "せんちゃ"}, {"id": 82, "sourceId": 21, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "煎", "readings": "セン・いる", "word": "煎る", "reading": "いる", "sentence": "節分に大豆を【煎る】。", "answer": "いる"}, {"id": 83, "sourceId": 21, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "煎", "readings": "セン・いる", "word": "煎茶", "reading": "せんちゃ", "sentence": "センチャの入れ方にこだわる。", "answer": "煎茶"}, {"id": 84, "sourceId": 21, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "煎", "readings": "セン・いる", "word": "煎る", "reading": "いる", "sentence": "節分に大豆をイル。", "answer": "煎る"}, {"id": 85, "sourceId": 22, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "羨", "readings": "セン・うらやむ", "word": "羨望", "reading": "せんぼう", "sentence": "一位になり、みんなの【羨望】の的となった。", "answer": "せんぼう"}, {"id": 86, "sourceId": 22, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "羨", "readings": "セン・うらやむ", "word": "羨む", "reading": "うらやむ", "sentence": "彼の自由な生活を【羨む】。", "answer": "うらやむ"}, {"id": 87, "sourceId": 22, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "羨", "readings": "セン・うらやむ", "word": "羨望", "reading": "せんぼう", "sentence": "一位になり、みんなのセンボウの的となった。", "answer": "羨望"}, {"id": 88, "sourceId": 22, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "羨", "readings": "セン・うらやむ", "word": "羨む", "reading": "うらやむ", "sentence": "彼の自由な生活をウラヤむ。", "answer": "羨む"}, {"id": 89, "sourceId": 23, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "腺", "readings": "セン", "word": "涙腺", "reading": "るいせん", "sentence": "年を取ると【涙腺】がゆるくなる。", "answer": "るいせん"}, {"id": 90, "sourceId": 23, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "腺", "readings": "セン", "word": "汗腺", "reading": "かんせん", "sentence": "【汗腺】から汗が噴き出す。", "answer": "かんせん"}, {"id": 91, "sourceId": 23, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "腺", "readings": "セン", "word": "涙腺", "reading": "るいせん", "sentence": "年を取るとルイセンがゆるくなる。", "answer": "涙腺"}, {"id": 92, "sourceId": 23, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "腺", "readings": "セン", "word": "汗腺", "reading": "かんせん", "sentence": "カンセンから汗が噴き出す。", "answer": "汗腺"}, {"id": 93, "sourceId": 24, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "詮", "readings": "セン", "word": "詮索", "reading": "せんさく", "sentence": "他人のことを【詮索】する。", "answer": "せんさく"}, {"id": 94, "sourceId": 24, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "詮", "readings": "セン", "word": "所詮", "reading": "しょせん", "sentence": "【所詮】かなわぬ夢だった。", "answer": "しょせん"}, {"id": 95, "sourceId": 24, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "詮", "readings": "セン", "word": "詮索", "reading": "せんさく", "sentence": "他人のことをセンサクする。", "answer": "詮索"}, {"id": 96, "sourceId": 24, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "詮", "readings": "セン", "word": "所詮", "reading": "しょせん", "sentence": "ショセンかなわぬ夢だった。", "answer": "所詮"}, {"id": 97, "sourceId": 25, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "箋", "readings": "セン", "word": "便箋", "reading": "びんせん", "sentence": "ひまわりの絵柄の【便箋】に手紙を書く。", "answer": "びんせん"}, {"id": 98, "sourceId": 25, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "箋", "readings": "セン", "word": "付箋", "reading": "ふせん", "sentence": "重要な部分に【付箋】を貼る。", "answer": "ふせん"}, {"id": 99, "sourceId": 25, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "箋", "readings": "セン", "word": "便箋", "reading": "びんせん", "sentence": "ひまわりの絵柄のビンセンに手紙を書く。", "answer": "便箋"}, {"id": 100, "sourceId": 25, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "箋", "readings": "セン", "word": "付箋", "reading": "ふせん", "sentence": "重要な部分にフセンを貼る。", "answer": "付箋"}, {"id": 101, "sourceId": 26, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "膳", "readings": "ゼン", "word": "お膳", "reading": "おぜん", "sentence": "【お膳】にのせられた精進料理。", "answer": "おぜん"}, {"id": 102, "sourceId": 26, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "膳", "readings": "ゼン", "word": "配膳", "reading": "はいぜん", "sentence": "食堂で【配膳】係をする。", "answer": "はいぜん"}, {"id": 103, "sourceId": 26, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "膳", "readings": "ゼン", "word": "お膳", "reading": "おぜん", "sentence": "おゼンにのせられた精進料理。", "answer": "お膳"}, {"id": 104, "sourceId": 26, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "膳", "readings": "ゼン", "word": "配膳", "reading": "はいぜん", "sentence": "食堂でハイゼン係をする。", "answer": "配膳"}, {"id": 105, "sourceId": 27, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "狙", "readings": "ソ・ねらう", "word": "狙撃", "reading": "そげき", "sentence": "大統領を【狙撃】した犯人が捕まった。", "answer": "そげき"}, {"id": 106, "sourceId": 27, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "狙", "readings": "ソ・ねらう", "word": "狙い", "reading": "ねらい", "sentence": "【狙い】を定めて矢を射る。", "answer": "ねらい"}, {"id": 107, "sourceId": 27, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "狙", "readings": "ソ・ねらう", "word": "狙撃", "reading": "そげき", "sentence": "大統領をソゲキした犯人が捕まった。", "answer": "狙撃"}, {"id": 108, "sourceId": 27, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "狙", "readings": "ソ・ねらう", "word": "狙い", "reading": "ねらい", "sentence": "ネライを定めて矢を射る。", "answer": "狙い"}, {"id": 109, "sourceId": 28, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "遡", "readings": "ソ・さかのぼる", "word": "遡及", "reading": "そきゅう", "sentence": "四月まで【遡及】して支給する。", "answer": "そきゅう"}, {"id": 110, "sourceId": 28, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "遡", "readings": "ソ・さかのぼる", "word": "遡る", "reading": "さかのぼる", "sentence": "鮭は産卵期に川を【遡る】。", "answer": "さかのぼる"}, {"id": 111, "sourceId": 28, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "遡", "readings": "ソ・さかのぼる", "word": "遡及", "reading": "そきゅう", "sentence": "四月までソキュウして支給する。", "answer": "遡及"}, {"id": 112, "sourceId": 28, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "遡", "readings": "ソ・さかのぼる", "word": "遡る", "reading": "さかのぼる", "sentence": "鮭は産卵期に川をサカノボる。", "answer": "遡る"}, {"id": 113, "sourceId": 29, "page": "148", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "曾", "readings": "ソウ", "word": "曾祖父", "reading": "そうそふ", "sentence": "【曾祖父】に会いに行く。", "answer": "そうそふ"}, {"id": 114, "sourceId": 29, "page": "148", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "曾", "readings": "ソウ", "word": "未曾有", "reading": "みぞう", "sentence": "【未曾有】の大事件だ。", "answer": "みぞう"}, {"id": 115, "sourceId": 29, "page": "148", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "曾", "readings": "ソウ", "word": "曾祖父", "reading": "そうそふ", "sentence": "ソウフに会いに行く。", "answer": "曾祖父"}, {"id": 116, "sourceId": 29, "page": "148", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "曾", "readings": "ソウ", "word": "未曾有", "reading": "みぞう", "sentence": "ミゾウの大事件だ。", "answer": "未曾有"}, {"id": 117, "sourceId": 30, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "爽", "readings": "ソウ・さわやか", "word": "爽快", "reading": "そうかい", "sentence": "早起きして気分【爽快】だ。", "answer": "そうかい"}, {"id": 118, "sourceId": 30, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "爽", "readings": "ソウ・さわやか", "word": "爽やか", "reading": "さわやか", "sentence": "春は【爽やか】な季節だ。", "answer": "さわやか"}, {"id": 119, "sourceId": 30, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "爽", "readings": "ソウ・さわやか", "word": "爽快", "reading": "そうかい", "sentence": "早起きして気分ソウカイだ。", "answer": "爽快"}, {"id": 120, "sourceId": 30, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "爽", "readings": "ソウ・さわやか", "word": "爽やか", "reading": "さわやか", "sentence": "春はサワやかな季節だ。", "answer": "爽やか"}, {"id": 121, "sourceId": 31, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "痩", "readings": "ソウ・やせる", "word": "痩身", "reading": "そうしん", "sentence": "昔の写真に【痩身】の父が写っていた。", "answer": "そうしん"}, {"id": 122, "sourceId": 31, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "痩", "readings": "ソウ・やせる", "word": "痩せる", "reading": "やせる", "sentence": "体を鍛えながら【痩せる】。", "answer": "やせる"}, {"id": 123, "sourceId": 31, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "痩", "readings": "ソウ・やせる", "word": "痩身", "reading": "そうしん", "sentence": "昔の写真にソウシンの父が写っていた。", "answer": "痩身"}, {"id": 124, "sourceId": 31, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "痩", "readings": "ソウ・やせる", "word": "痩せる", "reading": "やせる", "sentence": "体を鍛えながらヤせる。", "answer": "痩せる"}, {"id": 125, "sourceId": 32, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "踪", "readings": "ソウ", "word": "失踪", "reading": "しっそう", "sentence": "彼女は事件後に【失踪】した。", "answer": "しっそう"}, {"id": 126, "sourceId": 32, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "踪", "readings": "ソウ", "word": "失踪", "reading": "しっそう", "sentence": "彼女は事件後に【失踪】した。", "answer": "しっそう"}, {"id": 127, "sourceId": 32, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "踪", "readings": "ソウ", "word": "失踪", "reading": "しっそう", "sentence": "彼女は事件後にシッソウした。", "answer": "失踪"}, {"id": 128, "sourceId": 32, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "踪", "readings": "ソウ", "word": "失踪", "reading": "しっそう", "sentence": "彼女は事件後にシッソウした。", "answer": "失踪"}, {"id": 129, "sourceId": 33, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "捉", "readings": "ソク・とらえる", "word": "捕捉", "reading": "ほそく", "sentence": "レーダーで魚群を【捕捉】した。", "answer": "ほそく"}, {"id": 130, "sourceId": 33, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "捉", "readings": "ソク・とらえる", "word": "捉える", "reading": "とらえる", "sentence": "筆者の主張を【捉える】。", "answer": "とらえる"}, {"id": 131, "sourceId": 33, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "捉", "readings": "ソク・とらえる", "word": "捕捉", "reading": "ほそく", "sentence": "レーダーで魚群をホソクした。", "answer": "捕捉"}, {"id": 132, "sourceId": 33, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "捉", "readings": "ソク・とらえる", "word": "捉える", "reading": "とらえる", "sentence": "筆者の主張をトらえる。", "answer": "捉える"}, {"id": 133, "sourceId": 34, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "遜", "readings": "ソン", "word": "謙遜", "reading": "けんそん", "sentence": "優勝しても【謙遜】した態度でいる。", "answer": "けんそん"}, {"id": 134, "sourceId": 34, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "遜", "readings": "ソン", "word": "不遜", "reading": "ふそん", "sentence": "【不遜】な態度が目に余る。", "answer": "ふそん"}, {"id": 135, "sourceId": 34, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "遜", "readings": "ソン", "word": "謙遜", "reading": "けんそん", "sentence": "優勝してもケンソンした態度でいる。", "answer": "謙遜"}, {"id": 136, "sourceId": 34, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "遜", "readings": "ソン", "word": "不遜", "reading": "ふそん", "sentence": "フソンな態度が目に余る。", "answer": "不遜"}, {"id": 137, "sourceId": 35, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "汰", "readings": "タ", "word": "沙汰", "reading": "さた", "sentence": "正気の【沙汰】とは考えられない。", "answer": "さた"}, {"id": 138, "sourceId": 35, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "汰", "readings": "タ", "word": "無沙汰", "reading": "ぶさた", "sentence": "ご【無沙汰】しております。", "answer": "ぶさた"}, {"id": 139, "sourceId": 35, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "汰", "readings": "タ", "word": "沙汰", "reading": "さた", "sentence": "正気のサタとは考えられない。", "answer": "沙汰"}, {"id": 140, "sourceId": 35, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "汰", "readings": "タ", "word": "無沙汰", "reading": "ぶさた", "sentence": "ごブサタしております。", "answer": "無沙汰"}, {"id": 141, "sourceId": 36, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "唾", "readings": "ダ・つば", "word": "唾液", "reading": "だえき", "sentence": "ごちそうを前に【唾液】が出てきた。", "answer": "だえき"}, {"id": 142, "sourceId": 36, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "唾", "readings": "ダ・つば", "word": "唾", "reading": "つば", "sentence": "良品に【唾】をつけておく。", "answer": "つば"}, {"id": 143, "sourceId": 36, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "唾", "readings": "ダ・つば", "word": "唾液", "reading": "だえき", "sentence": "ごちそうを前にダエキが出てきた。", "answer": "唾液"}, {"id": 144, "sourceId": 36, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "唾", "readings": "ダ・つば", "word": "唾", "reading": "つば", "sentence": "良品にツバをつけておく。", "answer": "唾"}, {"id": 145, "sourceId": 37, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "堆", "readings": "タイ", "word": "堆積", "reading": "たいせき", "sentence": "火山灰が【堆積】している。", "answer": "たいせき"}, {"id": 146, "sourceId": 37, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "堆", "readings": "タイ", "word": "堆肥", "reading": "たいひ", "sentence": "畑に【堆肥】をまく。", "answer": "たいひ"}, {"id": 147, "sourceId": 37, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "堆", "readings": "タイ", "word": "堆積", "reading": "たいせき", "sentence": "火山灰がタイセキしている。", "answer": "堆積"}, {"id": 148, "sourceId": 37, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "堆", "readings": "タイ", "word": "堆肥", "reading": "たいひ", "sentence": "畑にタイヒをまく。", "answer": "堆肥"}, {"id": 149, "sourceId": 38, "page": "149", "lesson": "第6回", "mode": "read", "kind": "基本", "kanji": "戴", "readings": "タイ", "word": "頂戴", "reading": "ちょうだい", "sentence": "お褒めの言葉を【頂戴】した。", "answer": "ちょうだい"}, {"id": 150, "sourceId": 38, "page": "149", "lesson": "第6回", "mode": "read", "kind": "実戦", "kanji": "戴", "readings": "タイ", "word": "戴冠", "reading": "たいかん", "sentence": "【戴冠】式が無事に終わる。", "answer": "たいかん"}, {"id": 151, "sourceId": 38, "page": "149", "lesson": "第6回", "mode": "write", "kind": "基本", "kanji": "戴", "readings": "タイ", "word": "頂戴", "reading": "ちょうだい", "sentence": "お褒めの言葉をチョウダイした。", "answer": "頂戴"}, {"id": 152, "sourceId": 38, "page": "149", "lesson": "第6回", "mode": "write", "kind": "実戦", "kanji": "戴", "readings": "タイ", "word": "戴冠", "reading": "たいかん", "sentence": "タイカン式が無事に終わる。", "answer": "戴冠"}];
+const STORAGE_KEY = "kanji_2kyu_4pages_read_write_only_miss_v1";
+let currentQuestions = [];
+let currentIndex = 0;
+let currentMode = "read";
+
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function keyOf(q) { return q.id; }
+
+function getMissKeys() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function setMissKeys(keys) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(keys)]));
+  updateMemoryInfo();
+  showMisses();
+}
+
+function getMissItems() {
+  const keys=getMissKeys();
+  return questions.filter(q => keys.includes(q.id));
+}
+
+function addMiss(q) {
+  const keys=getMissKeys();
+  if(!keys.includes(q.id)) keys.push(q.id);
+  setMissKeys(keys);
+}
+
+function removeMiss(q) {
+  setMissKeys(getMissKeys().filter(k => k !== q.id));
+}
+
+function clearStoredMisses() {
+  if(confirm("保存中の間違いをすべて削除しますか。")) {
+    localStorage.removeItem(STORAGE_KEY);
+    updateMemoryInfo();
+    showMisses();
+  }
+}
+
+function updateMemoryInfo() {
+  const n = getMissItems().length;
+  const el = document.getElementById("memoryInfo");
+  if(el) el.textContent = "現在保存されている間違い：" + n + "件";
+}
+
+function getFilteredSource(retest) {
+  const range = document.getElementById("rangeSelect").value;
+  currentMode = document.getElementById("modeSelect").value;
+
+  let source = retest ? getMissItems() : questions;
+  source = source.filter(q => q.mode === currentMode);
+
+  if(range === "第5回" || range === "第6回") {
+    source = source.filter(q => q.lesson === range);
+  } else if(range !== "all") {
+    source = source.filter(q => q.page === range);
+  }
+  return source;
+}
+
+function makeTest(retest) {
+  const countValue = document.getElementById("countSelect").value;
+  const order = document.getElementById("orderSelect").value;
+
+  let source = getFilteredSource(retest);
+  if(retest && source.length === 0) {
+    alert("この条件には保存中の間違いがありません。");
+    return;
+  }
+  if(source.length === 0) {
+    alert("この条件に合う問題がありません。");
+    return;
+  }
+
+  const base = order === "random" ? shuffle(source) : [...source];
+  currentQuestions = countValue === "all" ? base : base.slice(0, Number(countValue));
+  currentIndex = 0;
+
+  document.getElementById("settingBox").classList.add("hidden");
+  document.getElementById("testArea").classList.remove("hidden");
+  document.getElementById("answerBox").classList.add("hidden");
+  document.getElementById("allBox").classList.add("hidden");
+  document.getElementById("missBox").classList.add("hidden");
+  document.getElementById("retestBadge").classList.toggle("hidden", !retest);
+
+  updateHeader();
+  showQuestion();
+  showAllList();
+  showMisses();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function updateHeader() {
+  document.getElementById("modeBadge").textContent = currentMode === "read" ? "読み" : "書き";
+  document.getElementById("rangeBadge").textContent = document.getElementById("rangeSelect").selectedOptions[0].textContent;
+  const instruction = document.getElementById("instruction");
+  if(currentMode === "read") {
+    instruction.textContent = "文章中の【漢字・語句】の読みを書きます。基本練習と実戦練習は混ぜて出題されます。";
+  } else {
+    instruction.textContent = "文章中の【カタカナ・ひらがな】を漢字に直します。基本練習と実戦練習は混ぜて出題されます。";
+  }
+}
+
+function markTarget(text) {
+  return escapeHtml(text).replace(/【/g, "<span class='target'>【").replace(/】/g, "】</span>");
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById("progress").textContent = "進行状況：" + (currentIndex+1) + " / " + currentQuestions.length;
+  document.getElementById("num").textContent = "問" + (currentIndex+1) + "　" + q.lesson + "・" + q.page + "ページ";
+  document.getElementById("answerBox").classList.add("hidden");
+
+  document.getElementById("label2").textContent = (currentMode === "read" ? "読み" : "書き") + "（" + q.kind + "）";
+  document.getElementById("question").innerHTML = markTarget(q.sentence);
+  document.getElementById("answerMain").textContent = q.answer;
+  document.getElementById("answerSub").innerHTML =
+    "<strong>語句：</strong>" + escapeHtml(q.word) +
+    "<br><strong>読み：</strong>" + escapeHtml(q.reading) +
+    "<br><strong>中心の漢字：</strong>" + escapeHtml(q.kanji) +
+    "<br><strong>漢字の読み：</strong>" + escapeHtml(q.readings) +
+    "<br><strong>出題元：</strong>" + escapeHtml(q.kind) + "練習";
+}
+
+function toggleAnswer() {
+  document.getElementById("answerBox").classList.toggle("hidden");
+}
+
+function markCurrentMiss() {
+  const q = currentQuestions[currentIndex];
+  addMiss(q);
+  alert("保存しました： " + q.word + "（" + q.kind + "・" + (q.mode === "read" ? "読み" : "書き") + "）");
+}
+
+function removeCurrentMiss() {
+  const q = currentQuestions[currentIndex];
+  removeMiss(q);
+  alert("削除しました： " + q.word);
+}
+
+function nextQuestion() {
+  if(currentIndex < currentQuestions.length - 1) {
+    currentIndex++;
+    showQuestion();
+    window.scrollTo({top:0,behavior:"smooth"});
+  } else {
+    alert("最後の問題です。");
+  }
+}
+
+function prevQuestion() {
+  if(currentIndex > 0) {
+    currentIndex--;
+    showQuestion();
+    window.scrollTo({top:0,behavior:"smooth"});
+  } else {
+    alert("最初の問題です。");
+  }
+}
+
+function showAllList() {
+  const list = document.getElementById("allList");
+  list.innerHTML = "";
+  questions.forEach(q => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = "<span class='item-kanji'>" + escapeHtml(q.kanji) + "</span>　" +
+      escapeHtml(q.readings) +
+      "<br><strong>" + escapeHtml(q.lesson) + " / " + escapeHtml(q.page) + "ページ / " + escapeHtml(q.kind) + " / " + (q.mode === "read" ? "読み" : "書き") + "</strong>" +
+      "<br>語句：" + escapeHtml(q.word) + "（" + escapeHtml(q.reading) + "）";
+    list.appendChild(div);
+  });
+}
+
+function showMisses() {
+  const list = document.getElementById("missList");
+  list.innerHTML = "";
+  const miss = getMissItems();
+  if(miss.length === 0) {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = "保存中の間違いはありません。";
+    list.appendChild(div);
+    return;
+  }
+  miss.forEach(q => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = "<span class='item-kanji'>" + escapeHtml(q.kanji) + "</span>　" +
+      escapeHtml(q.word) +
+      "<br>" + escapeHtml(q.lesson) + " / " + escapeHtml(q.page) + "ページ / " + escapeHtml(q.kind) + " / " + (q.mode === "read" ? "読み" : "書き") +
+      "<br>答え：" + escapeHtml(q.answer);
+    list.appendChild(div);
+  });
+}
+
+function toggleAllList() { document.getElementById("allBox").classList.toggle("hidden"); }
+function toggleMisses() { showMisses(); document.getElementById("missBox").classList.toggle("hidden"); }
+
+function backToSetting() {
+  document.getElementById("settingBox").classList.remove("hidden");
+  document.getElementById("testArea").classList.add("hidden");
+  updateMemoryInfo();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+document.addEventListener("keydown", function(event) {
+  if(document.getElementById("testArea").classList.contains("hidden")) return;
+  if(event.key === "ArrowRight" || event.key === "Enter") nextQuestion();
+  if(event.key === "ArrowLeft") prevQuestion();
+  if(event.key === " ") {
+    event.preventDefault();
+    toggleAnswer();
+  }
+});
+
+updateMemoryInfo();
+</script>
+</body>
+</html>
